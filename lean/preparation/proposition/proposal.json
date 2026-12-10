@@ -1,0 +1,107 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Give a necessary and sufficient characterization of the $\\mathcal C$-graphs whose Seidel eigenvalues are all integers. The Lean target gives the following arithmetic classification in terms of the creation sizes.",
+      "id": "source-branch",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (sizes : List ℕ) (lastSize : ℕ), (∀ a ∈ sizes, 0 < a) → 0 < lastSize →\n    ((∀ x : ℝ, x ∈ spectrum ℝ\n        (CGraphSeidelIntegrality.seidelMatrix\n          (CGraphSeidelIntegrality.reverseCGraph (lastSize :: sizes.reverse))) →\n        ∃ z : ℤ, x = (z : ℝ)) ↔\n      CGraphSeidelIntegrality.integralCompletion sizes lastSize)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "All sizes are positive integers. For a list of length one, $C(a_1)=\\overline{K_{a_1}}$ is edgeless. For each later block,\n$$\nC(a_1,\\ldots,a_i)=\\overline{C(a_1,\\ldots,a_{i-1})\\sqcup K_{a_i}},\n$$\nwhere $K_{a_i}$ is the complete graph of order $a_i$, $\\sqcup$ is disjoint union and the bar denotes graph complement. The scope includes either parity of the list length and the one-block case. The latter has an empty prefix, with sum $0$ and product $1$.",
+      "id": "creation-sequences",
+      "lean_fragment": "def CGraphSeidelIntegrality.Vertices : List ℕ → Type\n  | [] => PEmpty\n  | a :: rest => CGraphSeidelIntegrality.Vertices rest ⊕ Fin a\n\ninstance CGraphSeidelIntegrality.vertexFintype :\n    (rev : List ℕ) → Fintype (CGraphSeidelIntegrality.Vertices rev)\n  | [] => inferInstanceAs (Fintype PEmpty)\n  | a :: rest => by\n      change Fintype (CGraphSeidelIntegrality.Vertices rest ⊕ Fin a)\n      letI := CGraphSeidelIntegrality.vertexFintype rest\n      infer_instance\n\n/-- Definition 2.3, with the edgeless first block obtained from the empty graph. -/\ndef CGraphSeidelIntegrality.reverseCGraph :\n    (rev : List ℕ) → SimpleGraph (CGraphSeidelIntegrality.Vertices rev)\n  | [] => ⊥\n  | a :: rest => ((CGraphSeidelIntegrality.reverseCGraph rest).sum (⊤ : SimpleGraph (Fin a)))ᶜ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $G=C(a_1,\\ldots,a_m,t)$, put $S(G)=J-I-2A(G)$, where $J$ has all entries $1$, $I$ is the identity and $A(G)$ is the adjacency matrix. Seidel integrality means every real eigenvalue of this symmetric matrix is an integer.",
+      "id": "seidel-spectrum",
+      "lean_fragment": "/-- The real Seidel matrix with the convention in Section 2. -/\nnoncomputable def CGraphSeidelIntegrality.seidelMatrix {V : Type} (G : SimpleGraph V) : Matrix V V ℝ :=\n  Matrix.of (fun _ _ => 1) - 1 - (2 : ℝ) • G.adjMatrix ℝ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write the size list as $(a_1,\\ldots,a_m,t)$, where $t$ is the last size and $m$ may be zero. Set $B=2\\sum_{i=1}^{m}a_i$. Compute $p_i,r_i\\in\\mathbb Z[x]$ with $p_0=1$ and $r_0=0$. For $1\\le i\\le m$, set $d_i=(-1)^{m+1-i}$ and $b_i=x-d_i(a_i-1)$, and use\n$$\n\\begin{aligned}\np_i &= b_i p_{i-1}-a_i r_{i-1},\\\\\nr_i &= a_i p_{i-1}+(b_i-2d_i a_i)r_{i-1}.\n\\end{aligned}\n$$",
+      "id": "prefix-recurrence",
+      "lean_fragment": "noncomputable def CGraphSeidelIntegrality.signedPrefixPolynomials :\n    List ℕ → Bool → ℤ[X] × ℤ[X]\n  | [], _ => (1, 0)\n  | a :: rest, lastPositive =>\n    let (p, r) := CGraphSeidelIntegrality.signedPrefixPolynomials rest (!lastPositive)\n    let d : ℤ := if lastPositive then 1 else -1\n    let b : ℤ[X] := X - C (d * ((a : ℤ) - 1))\n    (b * p - C (a : ℤ) * r, C (a : ℤ) * p + (b - C (2 * d * (a : ℤ))) * r)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that $C(a_1,\\ldots,a_m,t)$ is Seidel-integral if and only if some $k_1,\\ldots,k_m\\in[-B,B]\\cap\\mathbb Z$, with repetitions allowed, satisfy\n$$\n\\prod_{j=1}^{m}(x-k_j)\\ \\mid\\ (x+1)p_m-t(p_m+r_m)\n\\qquad\\text{in }\\mathbb Z[x].\n$$",
+      "id": "bounded-integral-factors",
+      "lean_fragment": "def CGraphSeidelIntegrality.integralCompletion (sizes : List ℕ) (lastSize : ℕ) : Prop :=\n  let (p, r) := CGraphSeidelIntegrality.signedPrefixPolynomials sizes.reverse false\n  let bound : ℤ := 2 * (sizes.sum : ℤ)\n  ∃ roots : Fin sizes.length → ℤ,\n    (∀ i, -bound ≤ roots i ∧ roots i ≤ bound) ∧\n    (∏ i, (X - C (roots i))) ∣ (X + 1) * p - C (lastSize : ℤ) * (p + r)\n\n/-- The Seidel-integrality branch of Open Problem 14.1 for Definition 2.3. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (sizes : List ℕ) (lastSize : ℕ), (∀ a ∈ sizes, 0 < a) → 0 < lastSize →\n    ((∀ x : ℝ, x ∈ spectrum ℝ\n        (CGraphSeidelIntegrality.seidelMatrix\n          (CGraphSeidelIntegrality.reverseCGraph (lastSize :: sizes.reverse))) →\n        ∃ z : ℤ, x = (z : ℝ)) ↔\n      CGraphSeidelIntegrality.integralCompletion sizes lastSize)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each fixed prefix the candidate divisors form a finite list that depends only on the prefix. For each divisor, the coefficient equations for the two remainders of $(x+1)p_m$ and $p_m+r_m$ specify the allowed positive values of $t$, so the criterion describes all integral completions of the prefix.",
+      "id": "finite-completions",
+      "lean_fragment": "def CGraphSeidelIntegrality.integralCompletion (sizes : List ℕ) (lastSize : ℕ) : Prop :=\n  let (p, r) := CGraphSeidelIntegrality.signedPrefixPolynomials sizes.reverse false\n  let bound : ℤ := 2 * (sizes.sum : ℤ)\n  ∃ roots : Fin sizes.length → ℤ,\n    (∀ i, -bound ≤ roots i ∧ roots i ≤ bound) ∧\n    (∏ i, (X - C (roots i))) ∣ (X + 1) * p - C (lastSize : ℤ) * (p + r)\n\n/-- The Seidel-integrality branch of Open Problem 14.1 for Definition 2.3. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (sizes : List ℕ) (lastSize : ℕ), (∀ a ∈ sizes, 0 < a) → 0 < lastSize →",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f90dcca3f95a6bd30a6232f04c356ad1ab84533d",
+  "reading": {
+    "en": {
+      "contribution": "The Lean proposition specifies a polynomial criterion over the integers. For every positive size list, Seidel integrality is equivalent to divisibility by a product of bounded linear factors, with repetitions allowed. The bound depends only on the prefix, so remainder equations determine all allowed positive final sizes.",
+      "credit": "Pallabi Manna, Santanu Mandal and Fernando C. Tura pose the question in the final sentence of Open Problem 14.1 of arXiv:2611.06981v1. Their Definition 2.3 and Section 2 fix the graph and Seidel conventions. The polynomial criterion is specified in the Lean4Human manuscript.",
+      "motivation": "Open Problem 14.1 of the survey asks for a necessary and sufficient way to recognize C-graphs whose Seidel spectra are integral. Creation sizes allow this recognition problem to be expressed for all final block sizes of a fixed prefix.",
+      "statement": "Give a necessary and sufficient characterization of the $\\mathcal C$-graphs whose Seidel eigenvalues are all integers. The Lean target gives the following arithmetic classification in terms of the creation sizes.\n\nWrite the size list as $(a_1,\\ldots,a_m,t)$, where $t$ is the last size and $m$ may be zero. Set $B=2\\sum_{i=1}^{m}a_i$. Compute $p_i,r_i\\in\\mathbb Z[x]$ with $p_0=1$ and $r_0=0$. For $1\\le i\\le m$, set $d_i=(-1)^{m+1-i}$ and $b_i=x-d_i(a_i-1)$, and use\n$$\n\\begin{aligned}\np_i &= b_i p_{i-1}-a_i r_{i-1},\\\\\nr_i &= a_i p_{i-1}+(b_i-2d_i a_i)r_{i-1}.\n\\end{aligned}\n$$\nProve that $C(a_1,\\ldots,a_m,t)$ is Seidel-integral if and only if some $k_1,\\ldots,k_m\\in[-B,B]\\cap\\mathbb Z$, with repetitions allowed, satisfy\n$$\n\\prod_{j=1}^{m}(x-k_j)\\ \\mid\\ (x+1)p_m-t(p_m+r_m)\n\\qquad\\text{in }\\mathbb Z[x].\n$$\nFor each fixed prefix the candidate divisors form a finite list that depends only on the prefix. For each divisor, the coefficient equations for the two remainders of $(x+1)p_m$ and $p_m+r_m$ specify the allowed positive values of $t$, so the criterion describes all integral completions of the prefix.",
+      "title": "Seidel-integral C-graphs (Manna–Mandal–Tura, Open Problem 14.1)"
+    },
+    "zh": {
+      "contribution": "Lean 命题采用整系数多项式判据。对每个正整数生成序列，Seidel 整谱等价于指定多项式被允许重根的有界线性因子积整除。候选界只依赖前缀，余式的系数等式确定所有合格的正整数末块大小。",
+      "credit": "Pallabi Manna、Santanu Mandal 和 Fernando C. Tura 在 arXiv:2611.06981v1 开放问题 14.1 的末句提出本题。第 2 节及定义 2.3 固定 Seidel 矩阵与生成图的约定。多项式整除判据由本站冻结原稿指定。",
+      "motivation": "综述开放问题 14.1 要求给出 C-图的 Seidel 特征值全为整数的充要刻画。将生成序列拆为固定前缀和末块，可以同时描述所有合格的末块大小。",
+      "statement": "给出 $\\mathcal C$-图的 Seidel 特征值全为整数的充要刻画。Lean 目标采用以下基于生成块大小的算术判据。\n\n将生成序列写成 $(a_1,\\ldots,a_m,t)$，其中 $t$ 为末块大小，允许 $m=0$。令 $B=2\\sum_{i=1}^{m}a_i$，并在 $\\mathbb Z[x]$ 中从 $p_0=1$ 和 $r_0=0$ 开始递推。对 $1\\le i\\le m$，置 $d_i=(-1)^{m+1-i}$、$b_i=x-d_i(a_i-1)$，令\n$$\n\\begin{aligned}\np_i &= b_i p_{i-1}-a_i r_{i-1},\\\\\nr_i &= a_i p_{i-1}+(b_i-2d_i a_i)r_{i-1}.\n\\end{aligned}\n$$\n证明 $C(a_1,\\ldots,a_m,t)$ 为 Seidel 整谱图，当且仅当存在允许重复的 $k_1,\\ldots,k_m\\in[-B,B]\\cap\\mathbb Z$，使\n$$\n\\prod_{j=1}^{m}(x-k_j)\\ \\mid\\ (x+1)p_m-t(p_m+r_m)\n\\qquad\\text{在 }\\mathbb Z[x]\\text{ 中}.\n$$\n固定前缀后，候选因子构成只依赖前缀的有限列表。对每个候选因子，$(x+1)p_m$ 与 $p_m+r_m$ 分别除以它所得余式的系数等式确定允许的正整数 $t$。由此判据可刻画给定前缀的全部整谱补全。",
+      "title": "Seidel 整谱的 C-图刻画（Manna–Mandal–Tura 开放问题 14.1）"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-142559-ECD9-MannaMandalTuraCGraphSeidelIntegrality",
+  "review_scope": {
+    "boundary_cases": "Either length parity is allowed. With an empty prefix the bound is zero, the witness type is empty and the product is one. The remaining graph has one positive edgeless block and integral Seidel spectrum.",
+    "correspondence": {
+      "conclusion": "Each such graph has only integral Seidel eigenvalues exactly when the given integer polynomial admits the product of the bounded, possibly repeated linear factors of prefix length.",
+      "correspondence": "The manuscript selects an explicit finite-prefix arithmetic classification. Lean implements its two polynomial updates, inclusive bound, repeated integer witnesses and both implications of the equivalence.",
+      "definitions": "The reverse list gives successive sums of vertex types equipped with graph complements. The real Seidel matrix uses the all-ones matrix, the identity and twice the adjacency matrix.",
+      "hypotheses": "The universally quantified prefix is a list of positive natural numbers and the separate last size is a positive natural number. The prefix may be empty and has either parity.",
+      "reviewer": "site-review-5gTuT4QKMRsSL1dGhPf9CwMCauaR7j3T2Z1OUlAZMn4",
+      "scope": "The source records the C-graph Seidel branch and the manuscript supplies its criterion. The companion integrality questions for other matrices and the later Seidel gap and spectral determination questions have separate coordinates.",
+      "source_statement": "The characterization requested in Open Problem 14.1 carries over to its final sentence. The manuscript selects Seidel integrality for the C-graphs of Definition 2.3."
+    },
+    "dependencies": "The definitions are anchored in Section 2 and Definition 2.3. The survey supplies background on local eigenvalues and quotients. The determinant recurrence, the prefix bound and integer polynomial divisibility form the proof obligations of the manuscript criterion.",
+    "domains": "The graph vertices form a finite type from the block sizes. Matrix spectrum is taken over the reals and witnesses are integers cast to the reals. The divisibility statement is internal to integer polynomials.",
+    "nonvacuity": "Every positive last size is covered for the empty prefix. For a nonempty prefix the finite factor list is computed from the sizes alone, and each factor gives affine coefficient constraints on the positive last size.",
+    "preparer": "site-publication-f90dcca3f95a6bd30a6232f04c356ad1ab84533d",
+    "reviewer": "site-review-5gTuT4QKMRsSL1dGhPf9CwMCauaR7j3T2Z1OUlAZMn4",
+    "source_sha256": "f2909986bac528749463f37fae632a81d6586a90e5b34e74b89ef323d07de5c1",
+    "target_digest": "2c4541f2114a976da787e5780af42f6712282c784ef7fd35b21b3a2ea10753f6"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Pallabi Manna",
+      "Santanu Mandal",
+      "Fernando C. Tura"
+    ],
+    "locator": "§14, Open Problem 14.1, printed p. 22, the Seidel-integrality clause for C-graphs.",
+    "path": "README.md",
+    "prior_credit": "Manna, Mandal and Tura pose the integrality characterization in Open Problem 14.1. Lemma 2.7 and Proposition 2.8 in their survey give the twin-block spectral decomposition and local Seidel eigenvalues for connected cographs. The target specifies a polynomial divisibility criterion on the creation sizes.\n\nManna、Mandal 和 Tura 在开放问题 14.1 提出整谱刻画。综述引理 2.7 与命题 2.8 给出连通余图的孪生块谱分解与局部 Seidel 特征值。本目标指定生成序列上的多项式整除判据。",
+    "revision": "f90dcca3f95a6bd30a6232f04c356ad1ab84533d",
+    "sha256": "f2909986bac528749463f37fae632a81d6586a90e5b34e74b89ef323d07de5c1"
+  },
+  "source_digest": "f2909986bac528749463f37fae632a81d6586a90e5b34e74b89ef323d07de5c1",
+  "sources": {
+    "README.md": {
+      "sha256": "f2909986bac528749463f37fae632a81d6586a90e5b34e74b89ef323d07de5c1"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Polynomial\nopen scoped BigOperators Classical\n\n/- The recursive graph and matrix representations follow the frozen C97B\n   statement for the Seidel gap of the same graph family. -/\n\n/-- Vertices of the successive disjoint unions, in reverse creation order. -/\ndef CGraphSeidelIntegrality.Vertices : List ℕ → Type\n  | [] => PEmpty\n  | a :: rest => CGraphSeidelIntegrality.Vertices rest ⊕ Fin a\n\ninstance CGraphSeidelIntegrality.vertexFintype :\n    (rev : List ℕ) → Fintype (CGraphSeidelIntegrality.Vertices rev)\n  | [] => inferInstanceAs (Fintype PEmpty)\n  | a :: rest => by\n      change Fintype (CGraphSeidelIntegrality.Vertices rest ⊕ Fin a)\n      letI := CGraphSeidelIntegrality.vertexFintype rest\n      infer_instance\n\n/-- Definition 2.3, with the edgeless first block obtained from the empty graph. -/\ndef CGraphSeidelIntegrality.reverseCGraph :\n    (rev : List ℕ) → SimpleGraph (CGraphSeidelIntegrality.Vertices rev)\n  | [] => ⊥\n  | a :: rest => ((CGraphSeidelIntegrality.reverseCGraph rest).sum (⊤ : SimpleGraph (Fin a)))ᶜ\n\n/-- The real Seidel matrix with the convention in Section 2. -/\nnoncomputable def CGraphSeidelIntegrality.seidelMatrix {V : Type} (G : SimpleGraph V) : Matrix V V ℝ :=\n  Matrix.of (fun _ _ => 1) - 1 - (2 : ℝ) • G.adjMatrix ℝ\n\n/-- Compute the two integer polynomials for the prefix. The list is reversed,\nand the sign argument gives the sign inside its last block in the full graph. -/\nnoncomputable def CGraphSeidelIntegrality.signedPrefixPolynomials :\n    List ℕ → Bool → ℤ[X] × ℤ[X]\n  | [], _ => (1, 0)\n  | a :: rest, lastPositive =>\n    let (p, r) := CGraphSeidelIntegrality.signedPrefixPolynomials rest (!lastPositive)\n    let d : ℤ := if lastPositive then 1 else -1\n    let b : ℤ[X] := X - C (d * ((a : ℤ) - 1))\n    (b * p - C (a : ℤ) * r, C (a : ℤ) * p + (b - C (2 * d * (a : ℤ))) * r)\n\n/-- Given the positive block sizes before the last block, classify the allowed\nlast sizes by integer polynomial divisibility in a range set by the prefix. -/\ndef CGraphSeidelIntegrality.integralCompletion (sizes : List ℕ) (lastSize : ℕ) : Prop :=\n  let (p, r) := CGraphSeidelIntegrality.signedPrefixPolynomials sizes.reverse false\n  let bound : ℤ := 2 * (sizes.sum : ℤ)\n  ∃ roots : Fin sizes.length → ℤ,\n    (∀ i, -bound ≤ roots i ∧ roots i ≤ bound) ∧\n    (∏ i, (X - C (roots i))) ∣ (X + 1) * p - C (lastSize : ℤ) * (p + r)\n\n/-- The Seidel-integrality branch of Open Problem 14.1 for Definition 2.3. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (sizes : List ℕ) (lastSize : ℕ), (∀ a ∈ sizes, 0 < a) → 0 < lastSize →\n    ((∀ x : ℝ, x ∈ spectrum ℝ\n        (CGraphSeidelIntegrality.seidelMatrix\n          (CGraphSeidelIntegrality.reverseCGraph (lastSize :: sizes.reverse))) →\n        ∃ z : ℤ, x = (z : ℝ)) ↔\n      CGraphSeidelIntegrality.integralCompletion sizes lastSize)\n",
+    "state": "preparing",
+    "target_digest": "2c4541f2114a976da787e5780af42f6712282c784ef7fd35b21b3a2ea10753f6"
+  },
+  "target_id": "proposition"
+}
