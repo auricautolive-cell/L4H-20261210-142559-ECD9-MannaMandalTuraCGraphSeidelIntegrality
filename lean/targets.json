@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-142559-ECD9-MannaMandalTuraCGraphSeidelIntegrality",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Give a necessary and sufficient characterization of the $\\mathcal C$-graphs whose Seidel eigenvalues are all integers. The Lean target gives the following arithmetic classification in terms of the creation sizes.\n\nWrite the size list as $(a_1,\\ldots,a_m,t)$, where $t$ is the last size and $m$ may be zero. Set $B=2\\sum_{i=1}^{m}a_i$. Compute $p_i,r_i\\in\\mathbb Z[x]$ with $p_0=1$ and $r_0=0$. For $1\\le i\\le m$, set $d_i=(-1)^{m+1-i}$ and $b_i=x-d_i(a_i-1)$, and use\n$$\n\\begin{aligned}\np_i &= b_i p_{i-1}-a_i r_{i-1},\\\\\nr_i &= a_i p_{i-1}+(b_i-2d_i a_i)r_{i-1}.\n\\end{aligned}\n$$\nProve that $C(a_1,\\ldots,a_m,t)$ is Seidel-integral if and only if some $k_1,\\ldots,k_m\\in[-B,B]\\cap\\mathbb Z$, with repetitions allowed, satisfy\n$$\n\\prod_{j=1}^{m}(x-k_j)\\ \\mid\\ (x+1)p_m-t(p_m+r_m)\n\\qquad\\text{in }\\mathbb Z[x].\n$$\nFor each fixed prefix the candidate divisors form a finite list that depends only on the prefix. For each divisor, the coefficient equations for the two remainders of $(x+1)p_m$ and $p_m+r_m$ specify the allowed positive values of $t$, so the criterion describes all integral completions of the prefix.",
+          "title": "Seidel-integral C-graphs (Manna–Mandal–Tura, Open Problem 14.1)",
+          "value": "The characterization describes every admissible final block size for a given creation prefix by a finite family of integer polynomial remainder equations. The search bound depends only on the prefix."
+        },
+        "zh": {
+          "statement": "给出 $\\mathcal C$-图的 Seidel 特征值全为整数的充要刻画。Lean 目标采用以下基于生成块大小的算术判据。\n\n将生成序列写成 $(a_1,\\ldots,a_m,t)$，其中 $t$ 为末块大小，允许 $m=0$。令 $B=2\\sum_{i=1}^{m}a_i$，并在 $\\mathbb Z[x]$ 中从 $p_0=1$ 和 $r_0=0$ 开始递推。对 $1\\le i\\le m$，置 $d_i=(-1)^{m+1-i}$、$b_i=x-d_i(a_i-1)$，令\n$$\n\\begin{aligned}\np_i &= b_i p_{i-1}-a_i r_{i-1},\\\\\nr_i &= a_i p_{i-1}+(b_i-2d_i a_i)r_{i-1}.\n\\end{aligned}\n$$\n证明 $C(a_1,\\ldots,a_m,t)$ 为 Seidel 整谱图，当且仅当存在允许重复的 $k_1,\\ldots,k_m\\in[-B,B]\\cap\\mathbb Z$，使\n$$\n\\prod_{j=1}^{m}(x-k_j)\\ \\mid\\ (x+1)p_m-t(p_m+r_m)\n\\qquad\\text{在 }\\mathbb Z[x]\\text{ 中}.\n$$\n固定前缀后，候选因子构成只依赖前缀的有限列表。对每个候选因子，$(x+1)p_m$ 与 $p_m+r_m$ 分别除以它所得余式的系数等式确定允许的正整数 $t$。由此判据可刻画给定前缀的全部整谱补全。",
+          "title": "Seidel 整谱的 C-图刻画（Manna–Mandal–Tura 开放问题 14.1）",
+          "value": "该刻画用有限组整系数多项式的余式等式描述给定生成前缀的所有合格末块大小，搜索界只依赖前缀。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Pallabi Manna",
+          "Santanu Mandal",
+          "Fernando C. Tura"
+        ],
+        "locator": "§14, Open Problem 14.1, printed p. 22, the Seidel-integrality clause for C-graphs.",
+        "path": "README.md",
+        "prior_credit": "Manna, Mandal and Tura pose the integrality characterization in Open Problem 14.1. Lemma 2.7 and Proposition 2.8 in their survey give the twin-block spectral decomposition and local Seidel eigenvalues for connected cographs. The target specifies a polynomial divisibility criterion on the creation sizes.\n\nManna、Mandal 和 Tura 在开放问题 14.1 提出整谱刻画。综述引理 2.7 与命题 2.8 给出连通余图的孪生块谱分解与局部 Seidel 特征值。本目标指定生成序列上的多项式整除判据。",
+        "revision": "f90dcca3f95a6bd30a6232f04c356ad1ab84533d",
+        "sha256": "f2909986bac528749463f37fae632a81d6586a90e5b34e74b89ef323d07de5c1"
+      },
+      "state": "preparing",
+      "target_digest": "2c4541f2114a976da787e5780af42f6712282c784ef7fd35b21b3a2ea10753f6"
+    }
+  }
 }
