@@ -24,6 +24,30 @@
           "value": "该刻画用有限组整系数多项式的余式等式描述给定生成前缀的所有合格末块大小，搜索界只依赖前缀。"
         }
       },
+      "review": {
+        "boundary_cases": "Either length parity is allowed. With an empty prefix the bound is zero, the witness type is empty and the product is one. The remaining graph has one positive edgeless block and integral Seidel spectrum.",
+        "correspondence": {
+          "conclusion": "Each such graph has only integral Seidel eigenvalues exactly when the given integer polynomial admits the product of the bounded, possibly repeated linear factors of prefix length.",
+          "correspondence": "The manuscript selects an explicit finite-prefix arithmetic classification. Lean implements its two polynomial updates, inclusive bound, repeated integer witnesses and both implications of the equivalence.",
+          "definitions": "The reverse list gives successive sums of vertex types equipped with graph complements. The real Seidel matrix uses the all-ones matrix, the identity and twice the adjacency matrix.",
+          "hypotheses": "The universally quantified prefix is a list of positive natural numbers and the separate last size is a positive natural number. The prefix may be empty and has either parity.",
+          "reviewer": "site-review-5gTuT4QKMRsSL1dGhPf9CwMCauaR7j3T2Z1OUlAZMn4",
+          "scope": "The source records the C-graph Seidel branch and the manuscript supplies its criterion. The companion integrality questions for other matrices and the later Seidel gap and spectral determination questions have separate coordinates.",
+          "source_statement": "The characterization requested in Open Problem 14.1 carries over to its final sentence. The manuscript selects Seidel integrality for the C-graphs of Definition 2.3."
+        },
+        "dependencies": "The definitions are anchored in Section 2 and Definition 2.3. The survey supplies background on local eigenvalues and quotients. The determinant recurrence, the prefix bound and integer polynomial divisibility form the proof obligations of the manuscript criterion.",
+        "domains": "The graph vertices form a finite type from the block sizes. Matrix spectrum is taken over the reals and witnesses are integers cast to the reals. The divisibility statement is internal to integer polynomials.",
+        "evidence": {
+          "audit_sha256": "7eb05db485ed650a84a8b3ef83d395b4fb768a076da0258457613b239e604171",
+          "owner_pull_request": 1,
+          "proposal_sha256": "59c6cdd31bfc31728691005b0d050c256129c20c9d04106a4d287ef7fcae006c"
+        },
+        "nonvacuity": "Every positive last size is covered for the empty prefix. For a nonempty prefix the finite factor list is computed from the sizes alone, and each factor gives affine coefficient constraints on the positive last size.",
+        "preparer": "site-publication-f90dcca3f95a6bd30a6232f04c356ad1ab84533d",
+        "reviewer": "site-review-5gTuT4QKMRsSL1dGhPf9CwMCauaR7j3T2Z1OUlAZMn4",
+        "source_sha256": "f2909986bac528749463f37fae632a81d6586a90e5b34e74b89ef323d07de5c1",
+        "target_digest": "2c4541f2114a976da787e5780af42f6712282c784ef7fd35b21b3a2ea10753f6"
+      },
       "source": {
         "authors": [
           "Pallabi Manna",
@@ -36,7 +60,7 @@
         "revision": "f90dcca3f95a6bd30a6232f04c356ad1ab84533d",
         "sha256": "f2909986bac528749463f37fae632a81d6586a90e5b34e74b89ef323d07de5c1"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "2c4541f2114a976da787e5780af42f6712282c784ef7fd35b21b3a2ea10753f6"
     }
   }
